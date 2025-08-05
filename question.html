@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AWS SAA-C03 Exam-Like Quiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f4f6fa;
+      color: #222;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 700px;
+      margin: 32px auto;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 16px rgba(60,80,120,0.13);
+      padding: 32px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 16px;
+      color: #1a237e;
+    }
+    .question {
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .question:last-child {
+      border-bottom: none;
+    }
+    .question-title {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .options label {
+      display: block;
+      margin-bottom: 6px;
+      cursor: pointer;
+      padding: 4px 0;
+      border-radius: 3px;
+      transition: background 0.15s;
+    }
+    .options input[type="radio"] {
+      margin-right: 10px;
+    }
+    .options label:hover {
+      background: #f0f4ff;
+    }
+    #submitBtn, #retryBtn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      font-size: 1.1em;
+      background: #1976d2;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 24px;
+      transition: background 0.2s;
+    }
+    #submitBtn:hover, #retryBtn:hover {
+      background: #0d47a1;
+    }
+    #scoreSection {
+      margin-top: 36px;
+      text-align: center;
+      font-size: 1.2em;
+      background: #e3f2fd;
+      border-radius: 6px;
+      padding: 18px;
+      display: none;
+    }
+    #scoreSection .correct {
+      color: #388e3c;
+    }
+    #scoreSection .incorrect {
+      color: #d32f2f;
+    }
+    .explanation {
+      font-size: 0.97em;
+      color: #666;
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+    @media (max-width: 600px) {
+      .container {
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.4em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AWS SAA-C03 Exam-Like Quiz</h1>
+    <form id="quizForm">
+      <!-- Quiz questions will be injected here -->
+    </form>
+    <button id="submitBtn" type="button">Submit Answers</button>
+    <div id="scoreSection"></div>
+    <button id="retryBtn" type="button" style="display:none;">Retry Quiz</button>
+  </div>
+  <script>
+    // Quiz data
+    const quizQuestions = [
+      {
+        question: "A company is designing a web application that stores static assets in Amazon S3. Which feature should the company use to ensure that the assets are delivered with the lowest possible latency to users worldwide?",
+        options: [
+          "A) Enable S3 Versioning",
+          "B) Enable S3 Transfer Acceleration",
+          "C) Enable S3 Object Lock",
+          "D) Use S3 Server-Side Encryption"
+        ],
+        correct: 1,
+        explanation: "S3 Transfer Acceleration speeds up uploads and downloads to S3 from anywhere in the world by using Amazon's global edge locations."
+      },
+      {
+        question: "An application runs on Amazon EC2 instances in a private subnet and needs to securely access an Amazon S3 bucket. What is the MOST secure way to grant this access?",
+        options: [
+          "A) Assign an IAM user to each EC2 instance",
+          "B) Use an S3 bucket policy granting access to all EC2 public IPs",
+          "C) Attach an IAM role to the EC2 instances with appropriate permissions",
+          "D) Store AWS credentials on the EC2 instance in a configuration file"
+        ],
+        correct: 2,
+        explanation: "Attaching an IAM role to the instance allows it to obtain temporary credentials securely without hardcoding secrets."
+      },
+      {
+        question: "A company needs to design a VPC network that allows resources in multiple Availability Zones to communicate privately. Which architecture meets this requirement?",
+        options: [
+          "A) Deploy all resources in a single public subnet",
+          "B) Create a VPC with subnets in multiple Availability Zones",
+          "C) Use an AWS Direct Connect connection",
+          "D) Place all resources in a single Availability Zone"
+        ],
+        correct: 1,
+        explanation: "A VPC with subnets in multiple AZs allows private communication between resources in those AZs."
+      },
+      {
+        question: "A company uses an RDS database for production workloads. The company needs a disaster recovery solution with minimal downtime and data loss. Which option is MOST appropriate?",
+        options: [
+          "A) Enable RDS Multi-AZ deployments",
+          "B) Enable RDS Read Replicas",
+          "C) Take manual snapshots daily",
+          "D) Use RDS storage auto-scaling"
+        ],
+        correct: 0,
+        explanation: "Multi-AZ provides synchronous replication and automatic failover, minimizing downtime and data loss."
+      },
+      {
+        question: "Which AWS service can be used to decouple components of an application and allow them to communicate asynchronously?",
+        options: [
+          "A) Amazon EC2",
+          "B) Amazon RDS",
+          "C) Amazon SQS",
+          "D) Amazon VPC"
+        ],
+        correct: 2,
+        explanation: "Amazon Simple Queue Service (SQS) allows asynchronous message-based communication between components."
+      },
+      {
+        question: "A company wants to restrict access to objects in an Amazon S3 bucket to only specific IAM users. What is the recommended way to achieve this?",
+        options: [
+          "A) Block all public access",
+          "B) Enable S3 Versioning",
+          "C) Use S3 bucket policies",
+          "D) Enable S3 Transfer Acceleration"
+        ],
+        correct: 2,
+        explanation: "Bucket policies allow fine-grained access control for specific users and actions."
+      },
+      {
+        question: "Which service should a solutions architect use to automate the deployment of infrastructure as code?",
+        options: [
+          "A) AWS CloudFormation",
+          "B) AWS CloudTrail",
+          "C) Amazon CloudWatch",
+          "D) AWS Config"
+        ],
+        correct: 0,
+        explanation: "AWS CloudFormation is used for deploying infrastructure as code."
+      },
+      {
+        question: "A company needs to migrate a large amount of data from an on-premises data center to AWS with limited network bandwidth. Which service is BEST suited for this requirement?",
+        options: [
+          "A) AWS Snowball",
+          "B) AWS DataSync",
+          "C) AWS Storage Gateway",
+          "D) Amazon S3 Transfer Acceleration"
+        ],
+        correct: 0,
+        explanation: "AWS Snowball enables physical transfer of large data volumes, overcoming bandwidth limits."
+      },
+      {
+        question: "A web application hosted on EC2 needs to scale automatically based on incoming traffic. Which service should be used?",
+        options: [
+          "A) AWS Elastic Beanstalk",
+          "B) AWS Auto Scaling",
+          "C) AWS Lambda",
+          "D) Amazon CloudFront"
+        ],
+        correct: 1,
+        explanation: "AWS Auto Scaling scales EC2 instances based on demand."
+      },
+      {
+        question: "A company wants to monitor API calls made in its AWS account for audit and compliance purposes. Which service should they use?",
+        options: [
+          "A) Amazon CloudWatch",
+          "B) AWS CloudTrail",
+          "C) AWS Config",
+          "D) AWS Identity and Access Management (IAM)"
+        ],
+        correct: 1,
+        explanation: "AWS CloudTrail records all API calls for audit and compliance."
+      }
+    ];
+
+    // Render quiz
+    function renderQuiz() {
+      const quizForm = document.getElementById('quizForm');
+      quizForm.innerHTML = '';
+      quizQuestions.forEach((q, idx) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question';
+        qDiv.innerHTML = `
+          <div class="question-title">Q${idx+1}. ${q.question}</div>
+          <div class="options">
+            ${q.options.map((opt, i) => `
+              <label>
+                <input type="radio" name="q${idx}" value="${i}">
+                ${opt}
+              </label>
+            `).join('')}
+          </div>
+        `;
+        quizForm.appendChild(qDiv);
+      });
+    }
+
+    function scoreQuiz() {
+      let score = 0;
+      let resultHTML = '';
+      quizQuestions.forEach((q, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        const userAns = selected ? parseInt(selected.value) : null;
+        const isCorrect = userAns === q.correct;
+        if (isCorrect) score++;
+        resultHTML += `
+          <div>
+            <strong>Q${idx+1}:</strong> ${isCorrect ?
+              '<span class="correct">Correct</span>' :
+              `<span class="incorrect">Incorrect</span> (Correct: ${q.options[q.correct].slice(0,1)})`
+            }
+            <div class="explanation">${q.explanation}</div>
+          </div>
+        `;
+      });
+      resultHTML = `<div>Your Score: <b>${score} / ${quizQuestions.length}</b></div><hr>${resultHTML}`;
+      return resultHTML;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      renderQuiz();
+      const submitBtn = document.getElementById('submitBtn');
+      const scoreSection = document.getElementById('scoreSection');
+      const retryBtn = document.getElementById('retryBtn');
+
+      submitBtn.onclick = function() {
+        // Check if all questions have been answered
+        let allAnswered = true;
+        for (let i = 0; i < quizQuestions.length; i++) {
+          if (!document.querySelector(`input[name="q${i}"]:checked`)) {
+            allAnswered = false;
+            break;
+          }
+        }
+        if (!allAnswered) {
+          alert('Please answer all questions before submitting.');
+          return;
+        }
+        scoreSection.innerHTML = scoreQuiz();
+        scoreSection.style.display = 'block';
+        submitBtn.style.display = 'none';
+        retryBtn.style.display = 'block';
+        // Disable all inputs
+        document.querySelectorAll('input[type="radio"]').forEach(inp => inp.disabled = true);
+      };
+
+      retryBtn.onclick = function() {
+        renderQuiz();
+        scoreSection.style.display = 'none';
+        submitBtn.style.display = 'block';
+        retryBtn.style.display = 'none';
+      };
+    });
+  </script>
+</body>
+</html>
